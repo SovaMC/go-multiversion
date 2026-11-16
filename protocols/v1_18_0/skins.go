@@ -38,7 +38,13 @@ func marshalPlayerList(io *wireIO, raw packet.Packet) {
 	}
 	if action == protocol.PlayerListActionAdd {
 		for index := range pk.Entries {
-			io.Bool(&pk.Entries[index].Skin.Trusted)
+			{
+				trusted, _ := pk.Entries[index].Skin.Trusted.Value()
+				io.Bool(&trusted)
+				if io.reading {
+					pk.Entries[index].Skin.Trusted = protocol.Option(trusted)
+				}
+			}
 		}
 	}
 }
@@ -65,7 +71,13 @@ func marshalPlayerSkin(io *wireIO, raw packet.Packet) {
 	marshalSkin(io, &pk.Skin)
 	io.String(&pk.NewSkinName)
 	io.String(&pk.OldSkinName)
-	io.Bool(&pk.Skin.Trusted)
+	{
+		trusted, _ := pk.Skin.Trusted.Value()
+		io.Bool(&trusted)
+		if io.reading {
+			pk.Skin.Trusted = protocol.Option(trusted)
+		}
+	}
 }
 
 func marshalSkin(io *wireIO, skin *protocol.Skin) {

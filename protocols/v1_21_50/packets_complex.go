@@ -119,7 +119,13 @@ func marshalPlayerList(io *wireIO, raw packet.Packet) {
 	}
 	if action == protocol.PlayerListActionAdd {
 		for i := range pk.Entries {
-			io.Bool(&pk.Entries[i].Skin.Trusted)
+			{
+				trusted, _ := pk.Entries[i].Skin.Trusted.Value()
+				io.Bool(&trusted)
+				if io.reading {
+					pk.Entries[i].Skin.Trusted = protocol.Option(trusted)
+				}
+			}
 		}
 	}
 }

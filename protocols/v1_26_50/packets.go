@@ -387,11 +387,11 @@ func marshalSkin(r protocol.IO, x *protocol.Skin) {
 	r.Bool(&x.PrimaryUser)
 	r.Bool(&x.OverrideAppearance)
 	trusted := "false"
-	if x.Trusted {
+	if t, _ := x.Trusted.Value(); t {
 		trusted = "true"
 	}
 	r.String(&trusted)
-	x.Trusted = strings.EqualFold(trusted, "true")
+	x.Trusted = protocol.Option(strings.EqualFold(trusted, "true"))
 	r.String(&x.ProfileHash)
 
 }

@@ -245,7 +245,13 @@ func marshalPlayerSkin(io *wireIO, raw packet.Packet) {
 	marshalSkin(io, &pk.Skin)
 	io.String(&pk.NewSkinName)
 	io.String(&pk.OldSkinName)
-	io.Bool(&pk.Skin.Trusted)
+	{
+		trusted, _ := pk.Skin.Trusted.Value()
+		io.Bool(&trusted)
+		if io.reading {
+			pk.Skin.Trusted = protocol.Option(trusted)
+		}
+	}
 }
 
 func marshalResourcePackClientResponse(io *wireIO, raw packet.Packet) {
